@@ -19,11 +19,10 @@ package relay
 import (
 	"fmt"
 
-	"github.com/SENERGY-Platform/analytics-fog-master/lib/master"
-	"github.com/SENERGY-Platform/analytics-fog-lib/lib/operator"
 	"github.com/SENERGY-Platform/analytics-fog-lib/lib/agent"
+	"github.com/SENERGY-Platform/analytics-fog-lib/lib/operator"
 	"github.com/SENERGY-Platform/analytics-fog-master/lib/logging"
-
+	"github.com/SENERGY-Platform/analytics-fog-master/lib/master"
 
 	MQTT "github.com/eclipse/paho.mqtt.golang"
 )

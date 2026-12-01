@@ -29,7 +29,6 @@ import (
 	"github.com/SENERGY-Platform/analytics-fog-master/lib/storage"
 )
 
-
 func (master *Master) PublishMessage(topic string, message string, qos int) {
 	master.Client.Publish(topic, message, qos)
 }
@@ -95,7 +94,7 @@ func (master *Master) StopOperator(command operatorEntities.StopOperatorControlC
 func (master *Master) startMissingOperators(syncMsg []operatorEntities.StartOperatorControlCommand) {
 	logging.Logger.Debug("check for missing operators")
 	ctx := context.Background()
-	for _, operatorStartCmd := range(syncMsg) {
+	for _, operatorStartCmd := range syncMsg {
 		operatorID := operatorStartCmd.OperatorIDs.OperatorId
 		pipelineID := operatorStartCmd.OperatorIDs.PipelineId
 		_, err := master.DB.GetOperator(ctx, pipelineID, operatorID)
@@ -115,7 +114,7 @@ func (master *Master) startMissingOperators(syncMsg []operatorEntities.StartOper
 func (master *Master) stopOperatorOrphans(syncMsg []operatorEntities.StartOperatorControlCommand) {
 	logging.Logger.Debug("check for orphan operators")
 	expectedOperators := map[string]map[string]struct{}{}
-	for _, operatorStartCmd := range(syncMsg) {
+	for _, operatorStartCmd := range syncMsg {
 		_, ok := expectedOperators[operatorStartCmd.PipelineId]
 		if !ok {
 			expectedOperators[operatorStartCmd.PipelineId] = map[string]struct{}{}
@@ -133,7 +132,7 @@ func (master *Master) stopOperatorOrphans(syncMsg []operatorEntities.StartOperat
 	}
 	logging.Logger.Debug(fmt.Sprintf("Current operators %+v", currentOperators))
 
-	for _, operator := range(currentOperators) {
+	for _, operator := range currentOperators {
 		currentPipelineID := operator.PipelineId
 		currentOperatorID := operator.OperatorId
 		_, contains := expectedOperators[currentPipelineID][currentOperatorID]
@@ -146,7 +145,7 @@ func (master *Master) stopOperatorOrphans(syncMsg []operatorEntities.StartOperat
 				},
 			}
 			master.StopOperator(stopCommand)
-		} 
+		}
 	}
 	logging.Logger.Debug("Completed orphan operators check")
 }
@@ -159,7 +158,7 @@ func (master *Master) SyncOperatorStates(syncMsg []operatorEntities.StartOperato
 // Update operator states based on given state from the agents
 // Delete operator if agent successfully stopped it
 func (master *Master) UpdateOperatorStates(operatorStates []agentLib.OperatorState) error {
-	for _, newOperatorState := range(operatorStates) {
+	for _, newOperatorState := range operatorStates {
 		logging.Logger.Debug("Update operator state from pong", "new state", newOperatorState)
 		operator := operatorEntities.Operator{}
 		operatorID := newOperatorState.OperatorID
@@ -167,7 +166,7 @@ func (master *Master) UpdateOperatorStates(operatorStates []agentLib.OperatorSta
 		ctx := context.Background()
 		operator, err := master.DB.GetOperator(ctx, pipelineID, operatorID)
 		if err != nil {
-			// Also the case when agent sends state of an operator that the master does not know 
+			// Also the case when agent sends state of an operator that the master does not know
 			logging.Logger.Error(fmt.Sprintf("Cant load operator %s from DB: %s", operatorID, err.Error()))
 			return err
 		}
@@ -190,14 +189,14 @@ func (master *Master) UpdateOperatorStates(operatorStates []agentLib.OperatorSta
 	return nil
 }
 
-// An operator deployment state can be hanging in `starting` or `stopping` 
-// e.g because the agent went down or the master never received the response 
+// An operator deployment state can be hanging in `starting` or `stopping`
+// e.g because the agent went down or the master never received the response
 // The deployment should then be retried after some time
 // Timeout should be different than the the agent ping timeout
 // Could be that agent started the operator but disconnected shortly after
 // Master will mark the agent inactive after the timeout to prevent further scheduling
 // Agent reconnects and will notify the master of successfull deployment
-// As we dont want duplicate deployments -> the timeout here should be way higher 
+// As we dont want duplicate deployments -> the timeout here should be way higher
 func (master *Master) MarkStaleOperators(doneCtx context.Context) error {
 	interval := time.Duration(master.StaleOperatorCheckInterval)
 	logging.Logger.Debug(fmt.Sprintf("Check operator states each %s", interval))
@@ -215,7 +214,7 @@ func (master *Master) MarkStaleOperators(doneCtx context.Context) error {
 			if err != nil {
 				logging.Logger.Error("Cant load operators", "error", err)
 			}
-			for _, operator := range(operators) {
+			for _, operator := range operators {
 				if time.Now().Sub(operator.TimeOfLastHeartbeat).Seconds() < master.TimeoutStaleOperator {
 					continue
 				}
@@ -230,7 +229,7 @@ func (master *Master) MarkStaleOperators(doneCtx context.Context) error {
 						logging.Logger.Error("Cant delete stale starting operator", "pipelineID", pipelineID, "operatorID", operatorID, "error", err)
 					}
 				}
-		
+
 				if deploymentState == "stopping" {
 					logging.Logger.Debug("Mark stale stopping operator as started", "pipelineID", pipelineID, "operatorID", operatorID)
 					operator.DeploymentState = "started"
