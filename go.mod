@@ -10,7 +10,7 @@ require (
 	github.com/SENERGY-Platform/go-service-base/util v1.1.0
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/hahahannes/e2e-go-utils v1.2.16
-	github.com/mattn/go-sqlite3 v1.14.53
+	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
